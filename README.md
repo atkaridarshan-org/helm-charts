@@ -1,5 +1,41 @@
 # helm-charts
 
-Platform Helm charts, published to GHCR as OCI artifacts.
+Helm charts maintained by `platform-team` for every project in `atkaridarshan-org`, published to GHCR as OCI artifacts. Projects do not write their own Kubernetes manifests: each service is one release of a shared chart, configured with a small values file in `platform-gitops`.
 
-Part of the `atkaridarshan-org` internal developer platform. Ownership: see `.github/CODEOWNERS`.
+| Chart | Purpose | Registry |
+|---|---|---|
+| [service](charts/service) | One stateless HTTP service: Deployment, Service, ServiceAccount, optional HTTPRoute, HPA and PodDisruptionBudget | `oci://ghcr.io/atkaridarshan-org/charts/service` |
+
+## Using a chart
+
+```bash
+helm install bookstore-backend oci://ghcr.io/atkaridarshan-org/charts/service --version 1.0.0 -f values.yaml
+```
+
+In the cluster, Argo CD installs it from `platform-gitops`, with the chart version pinned per environment. See [the service chart README](charts/service/README.md) for its values.
+
+## How releases work
+
+A chart's version lives in its `Chart.yaml`. Merging a change to `main` with a new version publishes it; there is no tag to push.
+
+| Event | What CI does (`.github/workflows/charts.yml`) |
+|---|---|
+| Pull request | Runs `scripts/test.sh` (lint, render with every `ci/*.yaml`, Kubernetes schema validation, negative cases), then fails if a changed chart still has a version that is already published |
+| Push to `main` | Packages and pushes every chart whose version is not yet in GHCR |
+
+Published versions are never overwritten, so `service 1.0.0` means the same thing forever and environments can pin it safely. Versions follow semver from the consumer's point of view:
+
+- patch: a fix with no change to values or rendered behaviour that users rely on
+- minor: a new optional value; existing values files keep working
+- major: a value is renamed or removed, or defaults change behaviour
+
+Why charts are versioned and pinned this way: [ADR 0001](docs/adr/0001-one-generic-service-chart.md).
+
+## Working on a chart
+
+```bash
+scripts/test.sh                       # needs helm and kubeconform
+helm template x charts/service -f charts/service/ci/full-values.yaml
+```
+
+Add a `ci/*.yaml` file for any new feature so CI renders and validates it, and a `reject` case in `scripts/test.sh` for any new guardrail.
