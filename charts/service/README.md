@@ -75,7 +75,7 @@ route:
   enabled: true
   gateway:
     name: platform-gateway
-    namespace: platform-gateway
+    namespace: gateway
   pathPrefix: /api
 ```
 
