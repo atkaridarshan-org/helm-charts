@@ -6,7 +6,7 @@ Deploys one stateless HTTP service the way the platform expects. One release per
 
 | Object | When | Notes |
 |---|---|---|
-| Deployment | always | Rolling update with no unavailable pods, non-root, seccomp `RuntimeDefault`, all capabilities dropped, no service account token mounted |
+| Deployment | always | Rolling update with no unavailable pods, old pods keep serving for 20 seconds after they are told to stop, non-root, seccomp `RuntimeDefault`, all capabilities dropped, no service account token mounted |
 | Service | always | ClusterIP, port `service.port` to the container's `http` port |
 | ServiceAccount | `serviceAccount.create` (default) | Annotate it for IRSA: `eks.amazonaws.com/role-arn` |
 | HTTPRoute | `route.enabled` | Attaches to a shared Gateway owned by the platform |
@@ -69,14 +69,14 @@ envFrom:
       name: bookstore-backend-db   # holds mongoDBURL
 readinessProbe:
   httpGet:
-    path: /books                   # ready only when MongoDB answers
+    path: /api/books               # ready only when MongoDB answers
     port: http
 route:
   enabled: true
   gateway:
     name: platform-gateway
     namespace: platform-gateway
-  pathPrefix: /books
+  pathPrefix: /api
 ```
 
 ## Not covered
