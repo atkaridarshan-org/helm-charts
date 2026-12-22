@@ -1,0 +1,92 @@
+name: Charts
+
+# PR: test every chart and require a version bump for any changed chart.
+# main: publish every chart whose version is not yet in GHCR, as oci://ghcr.io/<org>/charts/<name>.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: oci://ghcr.io/${{ github.repository_owner }}/charts
+  KUBECONFORM_VERSION: v0.8.0
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.3
+
+      - name: Install kubeconform
+        run: |
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar -xz -C /usr/local/bin kubeconform
+
+      - name: Lint, render, validate
+        run: scripts/test.sh
+
+      - name: Changed charts must bump their version
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GH_ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GH_ACTOR" --password-stdin
+          status=0
+          for dir in charts/*/; do
+            name=$(basename "$dir")
+            git diff --quiet "$BASE" HEAD -- "$dir" && continue
+            version=$(helm show chart "$dir" | sed -n 's/^version: //p')
+            if helm show chart "$REGISTRY/$name" --version "$version" >/dev/null 2>&1; then
+              echo "::error file=$dir/Chart.yaml::$name changed but version $version is already published; bump it"
+              status=1
+            else
+              echo "$name $version will be published on merge"
+            fi
+          done
+          exit $status
+
+  publish:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.3
+
+      - name: Publish new chart versions
+        env:
+          GH_ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GH_ACTOR" --password-stdin
+          for dir in charts/*/; do
+            name=$(basename "$dir")
+            version=$(helm show chart "$dir" | sed -n 's/^version: //p')
+            if helm show chart "$REGISTRY/$name" --version "$version" >/dev/null 2>&1; then
+              echo "$name $version already published"
+              continue
+            fi
+            helm package "$dir" --destination dist
+            helm push "dist/$name-$version.tgz" "$REGISTRY"
+            echo "### Published $name $version" >> "$GITHUB_STEP_SUMMARY"
+          done

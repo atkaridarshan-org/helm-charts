@@ -1,0 +1,4 @@
+# Smallest valid input: only the required image.
+image:
+  repository: ghcr.io/atkaridarshan-org/bookstore-backend
+  tag: 1.0.0

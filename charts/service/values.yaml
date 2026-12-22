@@ -1,0 +1,85 @@
+# Values for one stateless service. Required: image.repository and image.tag.
+# values.schema.json validates these values, so typos fail at render time.
+
+# Defaults to the release name. Keep it equal to the service's Backstage component
+# name: it becomes the `backstage.io/kubernetes-id` label the portal uses to find pods.
+nameOverride: ""
+
+# Part-of grouping, e.g. the project name (`bookstore`). Rendered as app.kubernetes.io/part-of.
+partOf: ""
+
+image:
+  repository: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicas: 1
+
+containerPort: 8080
+
+service:
+  port: 80
+
+# Plain environment variables: NAME: value
+env: {}
+
+# Whole ConfigMaps or Secrets as environment variables, e.g.
+#   - secretRef:
+#       name: bookstore-backend-db
+envFrom: []
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 15
+
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 10
+
+# Pod-level security. runAsNonRoot is required by cluster policy.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+serviceAccount:
+  create: true
+  # e.g. eks.amazonaws.com/role-arn for IRSA
+  annotations: {}
+
+podAnnotations: {}
+
+# Exposes the service through a shared Gateway API Gateway.
+route:
+  enabled: false
+  gateway:
+    name: ""
+    namespace: ""
+  hostnames: []
+  pathPrefix: /
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: false
+  maxUnavailable: 1
