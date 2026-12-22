@@ -36,6 +36,8 @@ spec:
         - name: {{ . }}
         {{- end }}
       {{- end }}
+      # Time for the sleep below plus 30 seconds for the app to finish its requests
+      terminationGracePeriodSeconds: 50
       containers:
         - name: {{ include "service.name" . }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -55,6 +57,11 @@ spec:
           envFrom:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          # Keep serving while the load balancer stops sending requests to this pod
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 20
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
