@@ -48,7 +48,8 @@
       "additionalProperties": false,
       "properties": {
         "create": { "type": "boolean" },
-        "annotations": { "type": "object" }
+        "annotations": { "type": "object" },
+        "automountToken": { "type": "boolean" }
       }
     },
     "podAnnotations": { "type": "object" },

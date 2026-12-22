@@ -27,8 +27,7 @@ spec:
       {{- end }}
     spec:
       serviceAccountName: {{ include "service.serviceAccountName" . }}
-      # Apps do not call the Kubernetes API. IRSA does not need this: its token is a separate projected volume.
-      automountServiceAccountToken: false
+      automountServiceAccountToken: {{ .Values.serviceAccount.automountToken }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       {{- with .Values.imagePullSecrets }}
