@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: helm-charts
+  title: Helm charts
+  description: The shared chart that every service is deployed with
+  annotations:
+    github.com/project-slug: atkaridarshan-org/helm-charts
+    backstage.io/techdocs-ref: dir:.
+  tags: [helm, kubernetes]
+spec:
+  type: helm-chart
+  lifecycle: production
+  owner: platform-team
+  system: platform
