@@ -9,7 +9,7 @@ Helm charts maintained by `platform-team` for every project in `atkaridarshan-or
 ## Using a chart
 
 ```bash
-helm install bookstore-backend oci://ghcr.io/atkaridarshan-org/charts/service --version 1.0.0 -f values.yaml
+helm install bookstore-backend oci://ghcr.io/atkaridarshan-org/charts/service --version 1.1.0 -f values.yaml
 ```
 
 In the cluster, Argo CD installs it from `platform-gitops`, with the chart version pinned per environment. See [the service chart README](charts/service/README.md) for its values.

@@ -13,6 +13,9 @@ image:
   tag: ""
   pullPolicy: IfNotPresent
 
+# Names of registry credential Secrets in the release namespace, for private images
+imagePullSecrets: []
+
 replicas: 1
 
 containerPort: 8080

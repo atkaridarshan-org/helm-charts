@@ -3,6 +3,7 @@ partOf: bookstore
 image:
   repository: ghcr.io/atkaridarshan-org/bookstore-backend
   tag: 1.2.3
+imagePullSecrets: [ghcr-pull]
 containerPort: 8000
 service:
   port: 8000

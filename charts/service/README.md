@@ -27,13 +27,14 @@ Only `image.repository` and `image.tag` are required. `values.schema.json` rejec
 | `image.repository` | required | e.g. `ghcr.io/atkaridarshan-org/bookstore-backend` |
 | `image.tag` | required | e.g. `1.2.3` or `main-3f2c1ab`; never `latest` |
 | `image.pullPolicy` | `IfNotPresent` | |
+| `imagePullSecrets` | `[]` | Names of registry credential Secrets in the release namespace, needed for private images |
 | `nameOverride` | release name | Name of every object |
 | `partOf` | empty | Project name, e.g. `bookstore` |
 | `replicas` | `1` | Ignored when autoscaling is on |
 | `containerPort` | `8080` | Port the app listens on, exposed as `http` |
 | `service.port` | `80` | Port other pods and the route use |
 | `env` | `{}` | `NAME: value` pairs |
-| `envFrom` | `[]` | Whole ConfigMaps or Secrets, e.g. a Secret created by External Secrets |
+| `envFrom` | `[]` | Whole ConfigMaps or Secrets, e.g. a Secret with credentials |
 | `resources` | 50m / 64Mi requests, 128Mi memory limit | Requests for CPU and memory and a memory limit are required |
 | `livenessProbe` | `GET /healthz` on `http` | Should not depend on databases |
 | `readinessProbe` | `GET /healthz` on `http` | May check dependencies |
@@ -64,7 +65,7 @@ service:
   port: 8000
 envFrom:
   - secretRef:
-      name: bookstore-backend-db   # mongoDBURL, from AWS Secrets Manager via External Secrets
+      name: bookstore-backend-db   # holds mongoDBURL
 readinessProbe:
   httpGet:
     path: /books                   # ready only when MongoDB answers
