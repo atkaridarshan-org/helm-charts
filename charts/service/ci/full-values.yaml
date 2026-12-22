@@ -1,0 +1,39 @@
+# Every optional feature on, shaped like a real production service.
+partOf: bookstore
+image:
+  repository: ghcr.io/atkaridarshan-org/bookstore-backend
+  tag: 1.2.3
+containerPort: 8000
+service:
+  port: 8000
+env:
+  LOG_LEVEL: info
+  PORT: 8000
+envFrom:
+  - secretRef:
+      name: bookstore-backend-db
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+readinessProbe:
+  httpGet:
+    path: /books
+    port: http
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::111111111111:role/example
+route:
+  enabled: true
+  gateway:
+    name: platform-gateway
+    namespace: platform-gateway
+  hostnames: [bookstore.example.com]
+  pathPrefix: /books
+autoscaling:
+  enabled: true
+podDisruptionBudget:
+  enabled: true

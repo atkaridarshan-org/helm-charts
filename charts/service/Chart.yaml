@@ -1,0 +1,11 @@
+apiVersion: v2
+name: service
+description: Deploys one stateless HTTP service the way the platform expects (non-root, probes, resources, Gateway API route)
+type: application
+version: 1.0.0
+kubeVersion: ">=1.29.0-0"
+maintainers:
+  - name: platform-team
+    url: https://github.com/orgs/atkaridarshan-org/teams/platform-team
+sources:
+  - https://github.com/atkaridarshan-org/helm-charts
