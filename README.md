@@ -16,12 +16,12 @@ In the cluster, Argo CD deploys it from this repo at a release tag (`service-1.3
 
 ## How releases work
 
-A chart's version lives in its `Chart.yaml`. Merging a change to `main` with a new version publishes it and tags the commit, for example `service-1.3.0`. Nobody creates tags by hand. What each version changed is under [Releases](https://github.com/atkaridarshan-org/helm-charts/releases); write the notes there after the merge. To undo an upgrade, set `chartRelease` in `platform-gitops` back to the earlier version.
+A chart's version lives in its `Chart.yaml`. Merging a change to `main` with a new version publishes it and creates the release and its tag, for example `service-1.3.0`. Nobody creates tags by hand. What each version changed is under [Releases](https://github.com/atkaridarshan-org/helm-charts/releases) and is made from the titles of the merged pull requests. To undo an upgrade, set `chartRelease` in `platform-gitops` back to the earlier version.
 
 | Event | What CI does (`.github/workflows/charts.yml`) |
 |---|---|
 | Pull request | Runs `scripts/test.sh` (lint, render with every `ci/*.yaml`, Kubernetes schema validation, negative cases), then fails if a changed chart still has a version that is already published |
-| Push to `main` | Packages and pushes every chart whose version is not yet in GHCR, then creates its release tag |
+| Push to `main` | Packages and pushes every chart whose version is not yet in GHCR, then creates its GitHub Release and tag |
 
 Published versions are never overwritten, so `service 1.0.0` means the same thing forever and environments can pin it safely. Versions follow semver from the consumer's point of view:
 

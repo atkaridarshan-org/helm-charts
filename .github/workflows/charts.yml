@@ -2,7 +2,7 @@ name: Charts
 
 # PR: test every chart and require a version bump for any changed chart.
 # main: publish every chart whose version is not yet in GHCR, as oci://ghcr.io/<org>/charts/<name>,
-#       and tag the commit <name>-<version>, which is what Argo CD deploys from.
+#       and create the GitHub Release and tag <name>-<version>, which is what Argo CD deploys from.
 
 on:
   pull_request:
@@ -65,7 +65,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     permissions:
-      contents: write # release tags
+      contents: write # release tags and GitHub Releases
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,16 +92,19 @@ jobs:
             echo "### Published $name $version" >> "$GITHUB_STEP_SUMMARY"
           done
 
-      - name: Tag new chart versions
+      - name: Tag and release new chart versions
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for dir in charts/*/; do
-            tag="$(basename "$dir")-$(helm show chart "$dir" | sed -n 's/^version: //p')"
+            name=$(basename "$dir")
+            tag="$name-$(helm show chart "$dir" | sed -n 's/^version: //p')"
             if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
               echo "$tag already exists"
               continue
             fi
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
-            echo "### Tagged $tag" >> "$GITHUB_STEP_SUMMARY"
+            # notes since this chart's own previous version; other charts have their own tags
+            previous=$(git ls-remote --tags --refs origin "refs/tags/$name-*" | sed 's|.*refs/tags/||' | sort -V | tail -1)
+            gh release create "$tag" --target "$GITHUB_SHA" --generate-notes ${previous:+--notes-start-tag "$previous"}
+            echo "### Released $tag" >> "$GITHUB_STEP_SUMMARY"
           done
