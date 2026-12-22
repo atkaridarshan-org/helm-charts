@@ -44,7 +44,7 @@ Only `image.repository` and `image.tag` are required. `values.schema.json` rejec
 | `serviceAccount.annotations` | `{}` | |
 | `serviceAccount.automountToken` | `false` | Only for services that call the Kubernetes API; IRSA does not need it |
 | `podAnnotations` | `{}` | |
-| `route.enabled` | `false` | |
+| `route.enabled` | `false` | A service with a route must answer `GET /healthz` with 200, whatever its probes use: the load balancer checks that path |
 | `route.gateway.name`, `route.gateway.namespace` | empty | Required when the route is on |
 | `route.hostnames` | `[]` | Empty means any host on the Gateway |
 | `route.pathPrefix` | `/` | |

@@ -12,7 +12,7 @@ Helm charts maintained by `platform-team` for every project in `atkaridarshan-or
 helm install bookstore-backend oci://ghcr.io/atkaridarshan-org/charts/service --version 1.3.0 -f values.yaml
 ```
 
-In the cluster, Argo CD deploys it from this repo at a release tag (`service-1.3.0`), which `platform-gitops` pins per environment. See [the service chart README](charts/service/README.md) for its values.
+In the cluster, Argo CD deploys it from this repo at a release tag (`service-1.3.0`), which `platform-gitops` pins per environment. Kargo moves a new release to dev and then staging by itself, and opens a pull request for prod. See [the service chart README](charts/service/README.md) for its values.
 
 ## How releases work
 
