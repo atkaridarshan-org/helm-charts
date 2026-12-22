@@ -12,16 +12,16 @@ Helm charts maintained by `platform-team` for every project in `atkaridarshan-or
 helm install bookstore-backend oci://ghcr.io/atkaridarshan-org/charts/service --version 1.1.0 -f values.yaml
 ```
 
-In the cluster, Argo CD installs it from `platform-gitops`, with the chart version pinned per environment. See [the service chart README](charts/service/README.md) for its values.
+In the cluster, Argo CD deploys it from this repo at a release tag (`service-1.1.0`), which `platform-gitops` pins per environment. See [the service chart README](charts/service/README.md) for its values.
 
 ## How releases work
 
-A chart's version lives in its `Chart.yaml`. Merging a change to `main` with a new version publishes it; there is no tag to push.
+A chart's version lives in its `Chart.yaml`. Merging a change to `main` with a new version publishes it and tags the commit, for example `service-1.1.0`. Nobody creates tags by hand.
 
 | Event | What CI does (`.github/workflows/charts.yml`) |
 |---|---|
 | Pull request | Runs `scripts/test.sh` (lint, render with every `ci/*.yaml`, Kubernetes schema validation, negative cases), then fails if a changed chart still has a version that is already published |
-| Push to `main` | Packages and pushes every chart whose version is not yet in GHCR |
+| Push to `main` | Packages and pushes every chart whose version is not yet in GHCR, then creates its release tag |
 
 Published versions are never overwritten, so `service 1.0.0` means the same thing forever and environments can pin it safely. Versions follow semver from the consumer's point of view:
 
