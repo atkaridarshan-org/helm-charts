@@ -13,8 +13,8 @@ The blueprint's `mern-chart` deployed the whole bookstore (frontend, backend and
 - One generic `service` chart for stateless HTTP services, one release per service. Projects supply a small values file; they do not fork or copy the chart.
 - Security and operability defaults are built in (non-root, seccomp, dropped capabilities, probes, resource requests and a memory limit), and `values.schema.json` refuses values that would remove them or that contain typos.
 - Databases are not part of this chart.
-- The version in `Chart.yaml` is the release: merging a new version to `main` publishes it to `oci://ghcr.io/atkaridarshan-org/charts`. A published version is never overwritten, and CI fails a PR that changes a chart without bumping its version.
-- Environments pin a chart version in `platform-gitops`. Chart upgrades are rolled out like application releases: dev first, then staging, then prod, each a reviewed change.
+- The version in `Chart.yaml` is the release: merging a new version to `main` publishes it to `oci://ghcr.io/atkaridarshan-org/charts` and tags the commit `<chart>-<version>`. A published version is never overwritten, and CI fails a PR that changes a chart without bumping its version.
+- Environments pin a release tag, such as `service-1.1.0`, in `platform-gitops`. Argo CD reads the chart from this public repo at that tag, so it needs no registry credentials. Chart upgrades are rolled out like application releases: dev first, then staging, then prod, each a reviewed change.
 
 Options not taken:
 
