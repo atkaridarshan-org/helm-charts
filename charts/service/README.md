@@ -24,7 +24,7 @@ Only `image.repository` and `image.tag` are required. `values.schema.json` rejec
 
 | Value | Default | Meaning |
 |---|---|---|
-| `image.repository` | required | e.g. `ghcr.io/atkaridarshan-org/bookstore-backend` |
+| `image.repository` | required | e.g. `<registry>/<platform>/bookstore-backend` |
 | `image.tag` | required | e.g. `1.2.3` or `main-3f2c1ab`; never `latest` |
 | `image.pullPolicy` | `IfNotPresent` | |
 | `imagePullSecrets` | `[]` | Names of registry credential Secrets in the release namespace, needed for private images |
@@ -42,6 +42,7 @@ Only `image.repository` and `image.tag` are required. `values.schema.json` rejec
 | `securityContext` | no privilege escalation, drop all capabilities | |
 | `serviceAccount.create` | `true` | |
 | `serviceAccount.annotations` | `{}` | |
+| `serviceAccount.automountToken` | `false` | Only for services that call the Kubernetes API; IRSA does not need it |
 | `podAnnotations` | `{}` | |
 | `route.enabled` | `false` | |
 | `route.gateway.name`, `route.gateway.namespace` | empty | Required when the route is on |
@@ -58,7 +59,7 @@ Only `image.repository` and `image.tag` are required. `values.schema.json` rejec
 ```yaml
 partOf: bookstore
 image:
-  repository: ghcr.io/atkaridarshan-org/bookstore-backend
+  repository: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/platform/bookstore-backend
   tag: 1.2.3
 containerPort: 8000
 service:

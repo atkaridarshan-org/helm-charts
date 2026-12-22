@@ -65,6 +65,8 @@ serviceAccount:
   create: true
   # e.g. eks.amazonaws.com/role-arn for IRSA
   annotations: {}
+  # Only for services that call the Kubernetes API. IRSA does not need it.
+  automountToken: false
 
 podAnnotations: {}
 
