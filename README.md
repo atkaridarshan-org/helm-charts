@@ -9,14 +9,14 @@ Helm charts maintained by `platform-team` for every project in `atkaridarshan-or
 ## Using a chart
 
 ```bash
-helm install bookstore-backend oci://ghcr.io/atkaridarshan-org/charts/service --version 1.2.0 -f values.yaml
+helm install bookstore-backend oci://ghcr.io/atkaridarshan-org/charts/service --version 1.3.0 -f values.yaml
 ```
 
-In the cluster, Argo CD deploys it from this repo at a release tag (`service-1.1.0`), which `platform-gitops` pins per environment. See [the service chart README](charts/service/README.md) for its values.
+In the cluster, Argo CD deploys it from this repo at a release tag (`service-1.3.0`), which `platform-gitops` pins per environment. See [the service chart README](charts/service/README.md) for its values.
 
 ## How releases work
 
-A chart's version lives in its `Chart.yaml`. Merging a change to `main` with a new version publishes it and tags the commit, for example `service-1.1.0`. Nobody creates tags by hand.
+A chart's version lives in its `Chart.yaml`. Merging a change to `main` with a new version publishes it and tags the commit, for example `service-1.3.0`. Nobody creates tags by hand. What each version changed is under [Releases](https://github.com/atkaridarshan-org/helm-charts/releases); write the notes there after the merge. To undo an upgrade, set `chartRelease` in `platform-gitops` back to the earlier version.
 
 | Event | What CI does (`.github/workflows/charts.yml`) |
 |---|---|
