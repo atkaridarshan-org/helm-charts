@@ -18,6 +18,13 @@ imagePullSecrets: []
 
 replicas: 1
 
+# Gives a new version to about a quarter of the pods first, and continues only if its request logs look healthy.
+# Needs Argo Rollouts and the checks from platform-gitops. Use 4 replicas: with fewer, the first pod gets a larger share.
+canary:
+  enabled: false
+  # Public address of a read-only page, requested during the check. Leave empty where users send enough requests.
+  testTrafficUrl: ""
+
 containerPort: 8080
 
 service:

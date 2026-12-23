@@ -1,5 +1,10 @@
+{{- if .Values.canary.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+{{- else }}
 apiVersion: apps/v1
 kind: Deployment
+{{- end }}
 metadata:
   name: {{ include "service.name" . }}
   labels:
@@ -12,11 +17,43 @@ spec:
   selector:
     matchLabels:
       {{- include "service.selectorLabels" . | nindent 6 }}
+  {{- if .Values.canary.enabled }}
+  # Pods that never become ready also count as a failed release
+  progressDeadlineAbort: true
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+        # At least one pod. The share of requests follows the share of pods.
+        - setWeight: 25
+        - analysis:
+            templates:
+              - templateName: release-health
+                clusterScope: true
+              {{- if .Values.canary.testTrafficUrl }}
+              - templateName: test-traffic
+                clusterScope: true
+              {{- end }}
+            args:
+              - name: service
+                value: {{ include "service.name" . }}
+              - name: namespace
+                value: {{ .Release.Namespace }}
+              - name: pod-hash
+                valueFrom:
+                  podTemplateHashValue: Latest
+              {{- with .Values.canary.testTrafficUrl }}
+              - name: url
+                value: {{ . | quote }}
+              {{- end }}
+  {{- else }}
   strategy:
     type: RollingUpdate
     rollingUpdate:
       maxSurge: 1
       maxUnavailable: 0
+  {{- end }}
   template:
     metadata:
       labels:

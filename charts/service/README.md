@@ -6,7 +6,8 @@ Deploys one stateless HTTP service the way the platform expects. One release per
 
 | Object | When | Notes |
 |---|---|---|
-| Deployment | always | Rolling update with no unavailable pods, old pods keep serving for 20 seconds after they are told to stop, non-root, seccomp `RuntimeDefault`, all capabilities dropped, no service account token mounted |
+| Deployment | unless `canary.enabled` | Rolling update with no unavailable pods, old pods keep serving for 20 seconds after they are told to stop, non-root, seccomp `RuntimeDefault`, all capabilities dropped, no service account token mounted |
+| Rollout | `canary.enabled`, instead of the Deployment | A new version first gets a quarter of the pods, and continues only if its request logs look healthy |
 | Service | always | ClusterIP, port `service.port` to the container's `http` port |
 | ServiceAccount | `serviceAccount.create` (default) | Annotate it for IRSA: `eks.amazonaws.com/role-arn` |
 | HTTPRoute | `route.enabled` | Attaches to a shared Gateway owned by the platform |
@@ -31,6 +32,8 @@ Only `image.repository` and `image.tag` are required. `values.schema.json` rejec
 | `nameOverride` | release name | Name of every object |
 | `partOf` | empty | Project name, e.g. `bookstore` |
 | `replicas` | `1` | Ignored when autoscaling is on |
+| `canary.enabled` | `false` | Needs Argo Rollouts and the checks in `platform-gitops`; see [Canary releases](#canary-releases) |
+| `canary.testTrafficUrl` | empty | Public `https` address of a read-only page, requested during the check where users are few |
 | `containerPort` | `8080` | Port the app listens on, exposed as `http` |
 | `service.port` | `80` | Port other pods and the route use |
 | `env` | `{}` | `NAME: value` pairs |
@@ -78,6 +81,19 @@ route:
     namespace: gateway
   pathPrefix: /api
 ```
+
+## Canary releases
+
+```yaml
+replicas: 4
+canary:
+  enabled: true
+  testTrafficUrl: https://bookstore.example.com/api/books
+```
+
+A new version first replaces one of the 4 pods. The checks `release-health` and `test-traffic` then look at its requests for a few minutes. If they pass, it replaces the other pods; if not, the old version comes back by itself. The checks are `ClusterAnalysisTemplate`s owned by the platform, so the cluster must have them, and the service must log its requests in the org's [format](https://github.com/atkaridarshan-org/.github/blob/main/docs/logging.md).
+
+The first pod's share is one divided by `replicas`, and half with a single replica. Turning the canary on or off for a running service replaces its Deployment, which causes a short outage.
 
 ## Not covered
 

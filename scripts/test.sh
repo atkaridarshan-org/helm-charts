@@ -33,6 +33,7 @@ reject "image tag latest" --set image.repository=r --set image.tag=latest
 reject "runAsNonRoot false" "${min[@]}" --set podSecurityContext.runAsNonRoot=false
 reject "unknown top-level key" "${min[@]}" --set replica=2
 reject "route without a gateway" "${min[@]}" --set route.enabled=true
+reject "test traffic to something that is not an https address" "${min[@]}" --set canary.testTrafficUrl=bookstore
 reject "no memory limit" "${min[@]}" --set resources.limits=null
 
 exit "$failed"
