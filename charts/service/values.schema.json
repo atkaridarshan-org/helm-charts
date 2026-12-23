@@ -19,6 +19,14 @@
     },
     "imagePullSecrets": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "replicas": { "type": "integer", "minimum": 0 },
+    "canary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "testTrafficUrl": { "type": "string", "pattern": "^(https://.+)?$" }
+      }
+    },
     "containerPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "service": {
       "type": "object",

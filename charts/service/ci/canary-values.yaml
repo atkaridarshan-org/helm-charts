@@ -1,0 +1,9 @@
+# A canary release with test traffic, and autoscaling, which has to point at the Rollout.
+image:
+  repository: ghcr.io/atkaridarshan-org/bookstore-backend
+  tag: 1.2.3
+canary:
+  enabled: true
+  testTrafficUrl: https://bookstore.example.com/api/books
+autoscaling:
+  enabled: true
