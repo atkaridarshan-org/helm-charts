@@ -70,10 +70,6 @@ service:
 envFrom:
   - secretRef:
       name: bookstore-backend-db   # holds mongoDBURL
-readinessProbe:
-  httpGet:
-    path: /api/books               # ready only when MongoDB answers
-    port: http
 route:
   enabled: true
   gateway:
@@ -93,7 +89,7 @@ canary:
 
 A new version first replaces one of the 4 pods. The checks `release-health` and `test-traffic` then look at its requests for a few minutes. If they pass, it replaces the other pods; if not, the old version comes back by itself. The checks are `ClusterAnalysisTemplate`s owned by the platform, so the cluster must have them, and the service must log its requests in the org's [format](https://github.com/atkaridarshan-org/.github/blob/main/docs/logging.md).
 
-The first pod's share is one divided by `replicas`, and half with a single replica. Turning the canary on or off for a running service replaces its Deployment, which causes a short outage.
+The first pod's share is one divided by `replicas`, and half with a single replica. Turning the canary on or off for a running service replaces its Deployment with a Rollout, or the other way round. With plain Helm that causes a short outage. In `platform-gitops`, Argo CD removes the old one only once the new one is healthy.
 
 ## Not covered
 
