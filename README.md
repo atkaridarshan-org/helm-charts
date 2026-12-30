@@ -14,6 +14,17 @@ helm install bookstore-backend oci://ghcr.io/atkaridarshan-org/charts/service --
 
 In the cluster, Argo CD deploys it from this repo at a release tag (`service-1.4.1`), which `platform-gitops` pins per environment. Kargo moves a new release to dev and then staging by itself, and opens a pull request for prod. See [the service chart README](charts/service/README.md) for its values.
 
+## Canary releases
+
+With `canary.enabled`, a new version of a service first runs on one pod and has to pass a check. This is what happens with 4 replicas:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/canary-check-dark.svg">
+  <img src="docs/images/canary-check-light.svg" alt="The new version replaces one of four pods and gets about a quarter of the requests. Argo Rollouts reads that pod's request logs from Loki and checks them three times, a minute apart: 95% without server errors and 95% within 500 ms. No data counts as failed. If all checks pass, the other pods follow one at a time. If one fails, the new pod is removed and the old version stays." width="100%">
+</picture>
+
+How to turn it on, and what the cluster needs for it, is in the [service chart README](charts/service/README.md#canary-releases).
+
 ## How releases work
 
 A chart's version lives in its `Chart.yaml`. Merging a change to `main` with a new version publishes it and creates the release and its tag, for example `service-1.4.1`. Nobody creates tags by hand. What each version changed is under [Releases](https://github.com/atkaridarshan-org/helm-charts/releases) and is made from the titles of the merged pull requests. To undo an upgrade, first turn off `autoPromotionEnabled` for that environment in `platform/delivery/` in `platform-gitops`, or Kargo moves it forward again. Then set `chartRelease` back to the earlier version.
